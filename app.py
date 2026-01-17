@@ -129,19 +129,32 @@ def animals():
 
 @app.route("/chores", methods=["GET", "POST"])
 def chores():
-    chores = load_json(CHORES_FILE, {})
+    chores_data = load_json(CHORES_FILE, {})
     animals = load_json(ANIMALS_FILE, {})
 
     if request.method == "POST":
-        category = request.form.get("category")
-        chore = request.form.get("chore")
+        species = request.form["species"]
+        category = request.form["category"]
+        name = request.form["name"]
+        time = request.form.get("time", "")
 
-        chores.setdefault(category, []).append(chore)
-        save_json(CHORES_FILE, chores)
+        chores_data.setdefault(species, {})
+        chores_data[species].setdefault(category, [])
 
+        chores_data[species][category].append({
+            "name": name,
+            "time": time,
+            "active": True
+        })
+
+        save_json(CHORES_FILE, chores_data)
         return redirect(url_for("chores"))
 
-    return render_template("chores.html", chores=chores, animals=animals)
+    return render_template(
+        "chores.html",
+        chores=chores_data,
+        species=list(animals.keys())
+    )
 
 
 @app.route("/checklist", methods=["GET", "POST"])

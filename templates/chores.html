@@ -1,24 +1,84 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Add Chores</h2>
+<h1 style="text-align: center;">Chores Dashboard</h1>
+<div class="card">
+  <h2>➕ Add Chore</h2>
 
-<form method="post">
-  <select name="category">
-    {% for category in animals.keys() %}
-      <option>{{ category }}</option>
-    {% endfor %}
-  </select>
-  <input name="chore" placeholder="Chore" required>
-  <button>Add</button>
-</form>
+  <form method="post">
 
-<h3>Chores</h3>
-{% for category, list in chores.items() %}
-  <strong>{{ category }}</strong>
-  <ul>
-    {% for chore in list %}
-      <li>{{ chore }}</li>
+    <label>Species</label>
+    <select name="species" required>
+      <option value="">Select Species</option>
+      {% for s in species %}
+        <option value="{{ s }}">{{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Category</label>
+    <input type="text" name="category" placeholder="Feeding, Health…" required>
+
+    <label>Chore Name</label>
+    <input type="text" name="name" required>
+
+    <label>Time (optional)</label>
+    <input type="time" name="time">
+
+    <button type="submit">Add Chore</button>
+
+  </form>
+</div>
+
+<div class="card">
+  <h3>📋 Chore Library</h3>
+
+  {% for species, categories in chores.items() %}
+  {% if categories is mapping %}
+    <h4>{{ species }}</h4>
+
+    {% for category, chore_list in categories.items() %}
+      {% if chore_list is iterable %}
+        <strong>{{ category }}</strong>
+        <ul>
+          {% for chore in chore_list %}
+            {% if chore.active %}
+              <li>
+                {{ chore.name }}
+                {% if chore.time %} ({{ chore.time }}) {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
     {% endfor %}
-  </ul>
+  {% endif %}
 {% endfor %}
+</div>
+
+<div class="card">
+  <h3>🗓️ Today’s Chores</h3>
+
+  {% for species, categories in chores.items() %}
+  {% if categories is mapping %}
+    <h4>{{ species }}</h4>
+    <ul>
+      {% for category, chore_list in categories.items() %}
+        {% if chore_list is iterable %}
+          {% for chore in chore_list %}
+            {% if chore.active %}
+              <li>
+                <strong>{{ chore.time or "—" }}</strong>
+                {{ chore.name }} <em>({{ category }})</em>
+              </li>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endfor %}
+
+
+  <hr>
+  <button onclick="window.print()">🖨️ Print Today’s Chores</button>
+</div>
 {% endblock %}

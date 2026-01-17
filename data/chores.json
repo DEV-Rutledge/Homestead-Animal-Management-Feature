@@ -1,5 +1,11 @@
 {
-  "Cow": [
-    "Feed At 8 Am"
-  ]
+  "Cattle": {
+    "health": [
+      {
+        "name": "feeding",
+        "time": "",
+        "active": true
+      }
+    ]
+  }
 }

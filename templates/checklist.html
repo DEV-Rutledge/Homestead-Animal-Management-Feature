@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>📋 Today's Checklist</h2>
-
-<form method="post">
+<h1 style="text-align: center;">📋 Today's Checklist</h1>
+<form method="post" style="text-align: center; justify-self: center;">
 {% for category, chore_list in chores.items() %}
-  <h3>{{ category }}</h3>
+  <h3 style="text-align: center;">{{ category }}</h3>
   {% for chore in chore_list %}
     <label>
       <input type="checkbox"
