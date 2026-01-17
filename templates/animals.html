@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+
+  <!-- 🐄 Add / Edit Animal Form -->
+  <div class="card">
+    <h2 id="form-title">➕ Add Animal</h2>
+
+    <form method="post" enctype="multipart/form-data" id="animal-form">
+
+      <label>Species</label>
+      <select id="species" name="species" required>
+        <option value="">Select Species</option>
+        {% for species in species_breeds.keys() %}
+          <option value="{{ species }}">{{ species }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Breed</label>
+      <select id="breed" name="breed" required>
+        <option value="">Select Breed</option>
+      </select>
+
+      <label>Date of Birth</label>
+      <input type="date" name="birth_date" required>
+
+      <label>Sex</label>
+      <div class="radio-box">
+        <input type="radio" name="sex" value="Male" required> Male
+        <input type="radio" name="sex" value="Female"> Female
+        <input type="radio" name="sex" value="Unknown"> Too Soon to Know
+      </div>
+
+      <label>Name (optional)</label>
+      <input type="text" name="name">
+
+      <label>Tracker ID</label>
+      <input type="text" name="tracker_id" required>
+
+      <label>Status</label>
+      <select name="status">
+        {% for s in statuses %}
+          <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Medical Records</label>
+      <input type="file" name="medical_files" multiple>
+
+      <label>Next Appointment</label>
+      <input type="date" name="next_appointment">
+
+      <label>Notes</label>
+      <textarea name="notes" rows="3"></textarea>
+
+      <!-- 🔐 Edit state -->
+      <input type="hidden" name="edit_mode" id="edit_mode" value="false">
+      <input type="hidden" name="original_tracker" id="original_tracker">
+
+      <button type="submit" id="submit-btn">Add Animal</button>
+    </form>
+  </div>
+
+  <!-- 📋 Current Animals -->
+  <div class="card">
+    <h3>🐄 Current Animals</h3>
+
+    <table>
+      <tr>
+        <th>Name</th>
+        <th>Species</th>
+        <th>Breed</th>
+        <th>Sex</th>
+        <th>Status</th>
+      </tr>
+
+      {% for species, animal_list in animals.items() %}
+        {% for animal in animal_list %}
+          {% if animal.tracker_id and animal.species and animal.breed and animal.active %}
+          <tr class="animal-row"
+              data-species="{{ animal.species }}"
+              data-breed="{{ animal.breed }}"
+              data-name="{{ animal.name or '—' }}"
+              data-sex="{{ animal.sex }}"
+              data-status="{{ animal.status }}"
+              data-tracker="{{ animal.tracker_id }}"
+              data-birth="{{ animal.birth_date }}"
+              data-notes="{{ animal.notes or '' }}">
+            <td>{{ animal.name or '—' }}</td>
+            <td>{{ animal.species }}</td>
+            <td>{{ animal.breed }}</td>
+            <td>{{ animal.sex }}</td>
+            <td>{{ animal.status }}</td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </table>
+
+    <button id="edit-animal-btn" disabled>Edit Selected Animal</button>
+  </div>
+
+  <!-- 🌱 Animal Details -->
+  <div class="card" id="animal-detail">
+    <h3>🐾 Animal Details</h3>
+    <p><em>Select an animal to view details</em></p>
+  </div>
+
+</div>
+
+<!-- Species → Breed Data -->
+<div id="species-data"
+     data-species='{{ species_breeds | tojson | safe }}'
+     hidden>
+</div>
+<script>
+const speciesBreeds = JSON.parse(
+  document.getElementById("species-data").dataset.species
+);
+
+const speciesSelect = document.getElementById("species");
+const breedSelect = document.getElementById("breed");
+
+speciesSelect.addEventListener("change", () => {
+  breedSelect.innerHTML = "<option value=''>Select Breed</option>";
+  const data = speciesBreeds[speciesSelect.value];
+  if (!data) return;
+
+  if (typeof data === "object" && !Array.isArray(data)) {
+    Object.entries(data).forEach(([group, breeds]) => {
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = group;
+      breeds.forEach(b => {
+        optgroup.appendChild(new Option(b, b));
+      });
+      breedSelect.appendChild(optgroup);
+    });
+  } else {
+    data.forEach(b => breedSelect.appendChild(new Option(b, b)));
+  }
+});
+</script>
+
+<script>
+const rows = document.querySelectorAll(".animal-row");
+const detailPanel = document.getElementById("animal-detail");
+const editBtn = document.getElementById("edit-animal-btn");
+
+let selectedAnimalRow = null;
+
+function renderAnimal(row) {
+  detailPanel.innerHTML = `
+    <h3>🐾 ${row.dataset.name}</h3>
+    <p><strong>Species:</strong> ${row.dataset.species}</p>
+    <p><strong>Breed:</strong> ${row.dataset.breed}</p>
+    <p><strong>Sex:</strong> ${row.dataset.sex}</p>
+    <p><strong>Status:</strong> ${row.dataset.status}</p>
+    <p><strong>Tracker ID:</strong> ${row.dataset.tracker}</p>
+    <p><strong>DOB:</strong> ${row.dataset.birth}</p>
+    <hr>
+    <p>${row.dataset.notes || "No notes available."}</p>
+  `;
+}
+
+rows.forEach(row => {
+  row.addEventListener("click", () => {
+    rows.forEach(r => r.classList.remove("selected"));
+    row.classList.add("selected");
+
+    selectedAnimalRow = row;
+    editBtn.disabled = false;
+    renderAnimal(row);
+  });
+});
+
+// Auto-load most recent animal
+if (rows.length) {
+  renderAnimal(rows[rows.length - 1]);
+}
+</script>
+
+<script>
+const form = document.getElementById("animal-form");
+const submitBtn = document.getElementById("submit-btn");
+const formTitle = document.getElementById("form-title");
+const editModeInput = document.getElementById("edit_mode");
+const originalTrackerInput = document.getElementById("original_tracker");
+
+editBtn.addEventListener("click", () => {
+  if (!selectedAnimalRow) return;
+
+  formTitle.textContent = "✏️ Edit Animal";
+  submitBtn.textContent = "Update Animal";
+  editModeInput.value = "true";
+  originalTrackerInput.value = selectedAnimalRow.dataset.tracker;
+
+  form.species.value = selectedAnimalRow.dataset.species;
+  form.species.dispatchEvent(new Event("change"));
+
+  setTimeout(() => {
+    form.breed.value = selectedAnimalRow.dataset.breed;
+  }, 0);
+
+  form.name.value = selectedAnimalRow.dataset.name !== "—"
+    ? selectedAnimalRow.dataset.name
+    : "";
+
+  form.tracker_id.value = selectedAnimalRow.dataset.tracker;
+  form.status.value = selectedAnimalRow.dataset.status;
+  form.birth_date.value = selectedAnimalRow.dataset.birth;
+  form.notes.value = selectedAnimalRow.dataset.notes || "";
+
+  form.querySelector(
+    `[name="sex"][value="${selectedAnimalRow.dataset.sex}"]`
+  )?.click();
+});
+</script>
+
+{% endblock %}

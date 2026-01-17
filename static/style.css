@@ -1,0 +1,113 @@
+/* 🌾 Global */
+nav {
+  background-color: rgba(63, 93, 58, 0.5);
+  padding: 10px 20px;
+
+  a {
+    color: #2f3e2f;
+    text-decoration: none;
+    color: white;
+    font-weight: 600;
+    margin-right: 20px;
+
+    &:hover {
+      text-decoration: underline;
+      color: #2f4a2c;
+    }
+  }
+}
+
+body {
+  background-color: #f6f3ee;
+  font-family: "Segoe UI", sans-serif;
+  color: #2f3e2f;
+}
+
+/* Layout */
+.container {
+  display: grid;
+  grid-template-columns: 1.2fr 1.8fr 0.6fr;
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Cards */
+.card {
+  background-color: #ffffff;
+  border: 1px solid #d9e0d2;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* Headings */
+h2, h3 {
+  color: #3f5d3a;
+}
+
+/* Form Styling */
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 6px;
+  margin-top: 4px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  border: 1px solid #bfc8b6;
+}
+
+button {
+  background-color: #3f5d3a;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #2f4a2c;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th {
+  background-color: #e6efe2;
+  text-align: left;
+}
+
+th, td {
+  padding: 8px;
+  border-bottom: 1px solid #d9e0d2;
+}
+
+/* Placeholder Panel */
+.placeholder {
+  font-size: 0.85rem;
+  color: #7a8572;
+  text-align: center;
+  padding-top: 40px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.animal-row {
+  cursor: pointer;
+}
+
+.animal-row:hover {
+  background-color: #eef6ee;
+}

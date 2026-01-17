@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add Chores</h2>
+
+<form method="post">
+  <select name="category">
+    {% for category in animals.keys() %}
+      <option>{{ category }}</option>
+    {% endfor %}
+  </select>
+  <input name="chore" placeholder="Chore" required>
+  <button>Add</button>
+</form>
+
+<h3>Chores</h3>
+{% for category, list in chores.items() %}
+  <strong>{{ category }}</strong>
+  <ul>
+    {% for chore in list %}
+      <li>{{ chore }}</li>
+    {% endfor %}
+  </ul>
+{% endfor %}
+{% endblock %}

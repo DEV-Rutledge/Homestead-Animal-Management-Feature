@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📋 Today's Checklist</h2>
+
+<form method="post">
+{% for category, chore_list in chores.items() %}
+  <h3>{{ category }}</h3>
+  {% for chore in chore_list %}
+    <label>
+      <input type="checkbox"
+        name="{{ category }}_{{ chore }}"
+        {% if logs.get(category, {}).get(chore) %}checked{% endif %}
+      >
+      {{ chore }}
+    </label><br>
+  {% endfor %}
+{% endfor %}
+<br>
+<button>Save</button>
+</form>
+{% endblock %}
